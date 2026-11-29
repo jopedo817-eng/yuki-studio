@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d0c">
+<title>سيناء AR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Kufi+Arabic:wght@400;700&family=Playfair+Display:wght@600;800&display=swap">
+<style>
+/* Layout: one column on phones; on wide screens the poster stage sits left and its story card right.
+   Single committed look: the posters' night-sky black, ember orange and lichen-yellow glow. */
+:root {
+  --ink: #0a0d0c;
+  --ink-2: #131916;
+  --bone: #f3efe6;
+  --mist: #9aa39c;
+  --ember: #e8602f;
+  --glow: #d6e86a;
+  --line: rgba(243, 239, 230, .16);
+  --display: "Playfair Display", "Times New Roman", serif;
+  --arabic: "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif;
+  --ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--ink); }
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font: 400 15px/1.6 var(--ui);
+  margin: 0;
+  padding-block: max(14px, env(safe-area-inset-top, 0px)) 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#app { max-width: 1040px; margin: 0 auto; }
+#app[data-lang="ar"] { font-family: var(--arabic); line-height: 1.85; }
+button { font: inherit; color: inherit; cursor: pointer; }
+input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+p { margin: 0; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.brand { font: 800 15px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; }
+#app[data-lang="ar"] .brand { font-family: var(--arabic); letter-spacing: 0; font-weight: 700; font-size: 16px; }
+.brand b { color: var(--ember); font-weight: inherit; }
+
+.btn { border: 1px solid var(--line); background: transparent; padding: 11px 18px; border-radius: 2px; font-weight: 600; font-size: 14px; min-height: 44px; }
+.btn:hover { border-color: var(--bone); }
+.btn.primary { background: var(--ember); border-color: var(--ember); color: #14110f; }
+.btn.primary:hover { background: #f0733f; border-color: #f0733f; }
+.btn.small { padding: 6px 12px; min-height: 36px; font-size: 13px; }
+.btn.ghost { border-color: transparent; padding-inline: 0; color: var(--mist); }
+.btn.ghost:hover { color: var(--bone); }
+
+.tabs { display: flex; gap: 22px; margin-top: 18px; }
+.tab { background: none; border: 0; padding: 8px 0; color: var(--mist); font-weight: 600; border-bottom: 2px solid transparent; }
+.tab[aria-selected="true"] { color: var(--bone); border-color: var(--ember); }
+
+.hero { display: grid; gap: 28px; padding-top: 28px; }
+.hero h1 { margin: 0; font: 800 clamp(34px, 8.5vw, 68px)/1.04 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+#app[data-lang="ar"] .hero h1 { font-family: var(--arabic); font-weight: 700; text-transform: none; line-height: 1.35; }
+.hero h1 em { font-style: normal; color: var(--ember); }
+.lead { max-width: 56ch; color: var(--mist); font-size: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.codebox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.codebox label { flex: 1 1 100%; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mist); }
+#app[data-lang="ar"] .codebox label { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.field { flex: 1 1 200px; min-width: 0; background: var(--ink-2); border: 1px solid var(--line); border-radius: 2px; padding: 10px 12px; min-height: 44px; }
+.field:focus { outline: 2px solid var(--glow); outline-offset: 2px; border-color: transparent; }
+.note { margin-top: 14px; font-size: 13px; color: var(--mist); max-width: 62ch; }
+#msg { min-height: 1.6em; margin-top: 12px; font-weight: 600; }
+#msg[data-kind="err"] { color: var(--ember); }
+#msg[data-kind="ok"] { color: var(--glow); }
+
+.sec { margin-top: 38px; }
+.sec h2 { margin: 0 0 4px; font: 800 13px/1.4 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--bone); }
+#app[data-lang="ar"] .sec h2 { font-family: var(--arabic); letter-spacing: 0; font-size: 15px; }
+.sec .sub { color: var(--mist); font-size: 13px; margin-bottom: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { position: relative; padding: 0; border: 1px solid var(--line); background: var(--ink-2); text-align: start; overflow: hidden; border-radius: 2px; }
+.tile img { display: block; width: 100%; aspect-ratio: 1086 / 1536; object-fit: cover; transition: transform .5s ease; }
+.tile:hover img { transform: scale(1.04); }
+.tile .cap { position: absolute; inset: auto 0 0 0; padding: 26px 10px 10px; background: linear-gradient(to top, rgba(10,13,12,.94), transparent); }
+.tile .cap b { display: block; font: 800 12px/1.2 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--glow); }
+#app[data-lang="ar"] .tile .cap b { font-family: var(--arabic); letter-spacing: 0; font-size: 14px; }
+.tile .cap span { font-size: 12px; color: var(--bone); }
+@media (max-width: 560px) { .tiles { grid-template-columns: 1fr; max-width: 300px; } }
+
+/* AR view */
+.ar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 12px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--glow); }
+#app[data-lang="ar"] .chip { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
+.chip[data-state="lock"] { color: var(--ember); }
+.chip[data-state="lock"]::before { background: var(--ember); box-shadow: 0 0 10px var(--ember); animation: blink .5s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.ar-grid { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 820px) { .ar-grid { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 40px; } }
+.stage { position: relative; width: 100%; max-width: 460px; margin-inline: auto; aspect-ratio: 1086 / 1536; max-height: 78vh; overflow: hidden; background: #000; border-radius: 2px; touch-action: manipulation; }
+@media (max-width: 819px) { .stage { max-height: none; } }
+.world { position: absolute; inset: 0; transform: translate(calc(var(--px, 0) * -7px), calc(var(--py, 0) * -7px)) scale(1.03); transition: transform .25s ease-out; }
+.poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.fx { position: absolute; inset: 0; pointer-events: none; transform: translate(calc(var(--px, 0) * 9px), calc(var(--py, 0) * 9px)); transition: transform .25s ease-out; }
+.fx i { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 3s ease-in-out infinite; }
+.fx.embers i { background: var(--ember); box-shadow: 0 0 6px var(--ember); animation: rise 7s linear infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .15; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.3); } }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-190px); opacity: 0; } }
+.grain { position: absolute; inset: 0; pointer-events: none; background-image: var(--grain); opacity: .16; mix-blend-mode: overlay; }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.route.show { opacity: 1; }
+.route path { fill: none; stroke: var(--glow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 3.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(214, 232, 106, .8)); }
+.route.show path { animation: dash 1.6s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -11; } }
+.route circle { fill: var(--bone); }
+.pin { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; background: none; border: 0; border-radius: 50%; }
+.pin::before { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 14px 2px rgba(214, 232, 106, .75); transition: background .2s, transform .2s; }
+.pin::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px solid var(--glow); animation: ping 2.2s ease-out infinite; }
+.pin.on::before { background: var(--ember); box-shadow: 0 0 16px 3px rgba(232, 96, 47, .85); transform: scale(1.35); }
+.pin.on::after { border-color: var(--ember); }
+@keyframes ping { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+.tip { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(10, 13, 12, .9); border: 1px solid var(--ember); color: var(--bone); padding: 3px 9px; font: 600 12px/1.5 var(--ui); opacity: 0; pointer-events: none; transition: opacity .2s; unicode-bidi: plaintext; }
+.pin.l .tip { left: 0; transform: none; }
+.pin.r .tip { left: auto; right: 0; transform: none; }
+.pin.on .tip { opacity: 1; }
+.br { position: absolute; width: 26px; height: 26px; border: 0 solid var(--glow); opacity: .9; pointer-events: none; animation: frame 1.4s ease-out 1 forwards; }
+.br.tl { top: 10px; left: 10px; border-top-width: 2px; border-left-width: 2px; }
+.br.tr { top: 10px; right: 10px; border-top-width: 2px; border-right-width: 2px; }
+.br.bl { bottom: 10px; left: 10px; border-bottom-width: 2px; border-left-width: 2px; }
+.br.bt { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
+@keyframes frame { 0% { transform: scale(1.8); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); opacity: .55; } }
+.scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--glow); box-shadow: 0 0 18px 5px rgba(214, 232, 106, .5); opacity: 0; pointer-events: none; animation: sweep 1.4s ease-in-out 1 forwards; }
+@keyframes sweep { 0% { top: 0; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+.skip-anim .br, .skip-anim .scan { animation: none; }
+.skip-anim .scan { display: none; }
+.skip-anim .br { opacity: .55; }
+
+.card { min-width: 0; }
+.tag { display: inline-block; background: var(--ember); color: #14110f; font: 800 12px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px; }
+#app[data-lang="ar"] .tag { font-family: var(--arabic); letter-spacing: 0; font-size: 13px; line-height: 1.3; }
+.card h2 { margin: 18px 0 4px; font: 800 clamp(30px, 6vw, 46px)/1.1 var(--display); text-transform: uppercase; text-wrap: balance; }
+#app[data-lang="ar"] .card h2 { font-family: var(--arabic); font-weight: 700; text-transform: none; line-height: 1.4; }
+.card h3 { margin: 0; font: 800 22px/1.25 var(--display); text-wrap: balance; }
+#app[data-lang="ar"] .card h3 { font-family: var(--arabic); font-weight: 700; }
+.card .alt { color: var(--glow); font-weight: 600; margin-bottom: 14px; }
+.card .count { font-size: 12px; letter-spacing: .12em; color: var(--mist); text-transform: uppercase; margin-top: 18px; font-variant-numeric: tabular-nums; }
+#app[data-lang="ar"] .card .count { letter-spacing: 0; text-transform: none; }
+.card .body { margin-top: 8px; font-size: 16px; max-width: 54ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chips span { border: 1px solid var(--line); padding: 4px 11px; font-size: 13px; }
+.hint { margin-top: 18px; color: var(--glow); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn[aria-pressed="true"] { background: var(--glow); border-color: var(--glow); color: #11140a; }
+.others { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.others .l { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mist); margin-bottom: 10px; }
+#app[data-lang="ar"] .others .l { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.thumbs { display: flex; gap: 10px; }
+.thumb { width: 72px; padding: 0; border: 1px solid var(--line); background: none; border-radius: 2px; overflow: hidden; }
+.thumb img { display: block; width: 100%; aspect-ratio: 1086 / 1536; object-fit: cover; }
+.thumb:hover { border-color: var(--ember); }
+
+/* QR kit */
+.kit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 760px) { .kit { grid-template-columns: 1fr; } }
+.qrc { border: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; background: var(--ink-2); }
+.qrc .qh { display: flex; align-items: center; gap: 10px; }
+.qrc .qh img { width: 38px; aspect-ratio: 1086 / 1536; object-fit: cover; }
+.qrc .qh b { font: 800 13px/1.3 var(--display); letter-spacing: .1em; text-transform: uppercase; }
+#app[data-lang="ar"] .qrc .qh b { font-family: var(--arabic); letter-spacing: 0; font-size: 15px; }
+.qrc canvas { width: 100%; max-width: 220px; height: auto; align-self: center; background: #fff; image-rendering: pixelated; }
+.qrc .pay { width: 100%; font-size: 12px; direction: ltr; text-align: left; color: var(--mist); }
+.qrc .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.live { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; }
+.live video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.live .frame { position: absolute; left: 50%; top: 46%; width: min(68vw, 320px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid var(--glow); box-shadow: 0 0 0 100vmax rgba(0,0,0,.55), 0 0 24px rgba(214,232,106,.5); }
+.live .bar { position: relative; margin-top: auto; padding: 18px 16px max(22px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, rgba(0,0,0,.92), transparent); text-align: center; display: grid; gap: 12px; justify-items: center; }
+.live .bar p { font-weight: 600; margin: 0; }
+#livemsg { color: var(--ember); min-height: 1.5em; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .scan, .route circle { display: none; }
+  .fx i { opacity: .7; }
+}
+</style>
+
+</head><body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var POSTERS = [
+    {
+      id: 'katherine', img: 'posters/katherine.jpg', fx: 'stars',
+      kicker: { en: 'Escape', ar: 'ابتعد' },
+      name: { en: 'Saint Catherine', ar: 'سانت كاترين' },
+      intro: {
+        en: 'A fortified monastery at the foot of Mount Sinai, in South Sinai. Founded in the 6th century, it is one of the oldest monasteries still lived in today.',
+        ar: 'دير محصّن عند سفح جبل سيناء في جنوب سيناء، تأسس في القرن السادس الميلادي، وهو من أقدم الأديرة التي لا تزال عامرة حتى اليوم.'
+      },
+      chips: { en: ['South Sinai', 'UNESCO 2002', 'Sunrise hike'], ar: ['جنوب سيناء', 'اليونسكو 2002', 'رحلة الشروق'] },
+      routeLabel: { en: 'Summit trail', ar: 'درب القمة' },
+      route: [[60, 92], [61, 78], [71, 70], [58, 62], [72, 48], [66, 36], [78, 22]],
+      spots: [
+        { x: 64, y: 56, t: { en: 'The bell tower', ar: 'برج الجرس' },
+          b: { en: 'A landmark inside the fortified compound, standing above the monastery rooftops.', ar: 'معلم بارز داخل الدير المحصّن، يعلو أسطح مبانيه.' } },
+        { x: 61, y: 77, t: { en: 'The walls', ar: 'الأسوار' },
+          b: { en: 'Granite walls raised in the 6th century on the order of Emperor Justinian I. The monastery has been a UNESCO World Heritage Site since 2002.', ar: 'أسوار من الجرانيت بُنيت في القرن السادس بأمر الإمبراطور جستنيان الأول، ويُدرج الدير ضمن مواقع التراث العالمي لليونسكو منذ عام 2002.' } },
+        { x: 30, y: 67, t: { en: 'Library and icons', ar: 'المكتبة والأيقونات' },
+          b: { en: 'The monastery keeps one of the richest collections of early manuscripts and icons in the world.', ar: 'يحتفظ الدير بواحدة من أغنى مجموعات المخطوطات المبكرة والأيقونات في العالم.' } },
+        { x: 78, y: 22, t: { en: 'Mount Sinai (Jebel Musa)', ar: 'جبل موسى' },
+          b: { en: 'About 2,285 m high. Many hikers set out before dawn to reach the summit for sunrise, by the Camel Path or the Steps of Repentance (often counted as about 3,750 steps).', ar: 'يبلغ ارتفاعه نحو 2285 م. يصعده كثيرون قبل الفجر لمشاهدة الشروق، عبر درب الجمال أو سلالم التوبة (يُقال إنها نحو 3750 درجة).' } }
+      ]
+    },
+    {
+      id: 'ayun-musa', img: 'posters/ayun-musa.jpg', fx: 'embers',
+      kicker: { en: 'Unwind', ar: 'تمهّل' },
+      name: { en: 'Ayun Musa', ar: 'عيون موسى' },
+      intro: {
+        en: 'A cluster of springs and palm groves on the Gulf of Suez coast, south of Suez city. Local tradition ties the place to Moses.',
+        ar: 'مجموعة من العيون وبساتين النخيل على ساحل خليج السويس جنوب مدينة السويس. تربط الروايات المحلية المكان بسيدنا موسى.'
+      },
+      chips: { en: ['Gulf of Suez coast', 'Oasis springs', 'Easy stop'], ar: ['ساحل خليج السويس', 'عيون وواحة', 'محطة سهلة'] },
+      routeLabel: { en: 'Caravan route', ar: 'طريق القوافل' },
+      route: [[12, 67], [29, 59], [43, 57], [55, 49], [60, 38], [64, 27]],
+      spots: [
+        { x: 64, y: 26, t: { en: 'Date palms', ar: 'النخيل' },
+          b: { en: 'Palm groves ring the springs and make a green oasis on the coastal plain of Sinai.', ar: 'تحيط بساتين النخيل بالعيون، فتصنع واحة خضراء على السهل الساحلي في سيناء.' } },
+        { x: 55, y: 48, t: { en: 'The springs', ar: 'العيون' },
+          b: { en: 'Natural wells with slightly brackish water. Local tradition links them to Moses and the Israelites after the crossing of the sea.', ar: 'آبار طبيعية مياهها شبه مالحة. تربطها الروايات المحلية بسيدنا موسى وبني إسرائيل بعد عبور البحر.' } },
+        { x: 29, y: 58, t: { en: 'Caravan route', ar: 'طريق القوافل' },
+          b: { en: 'A natural stop for travellers crossing Sinai, who came for water and shade.', ar: 'محطة طبيعية للمسافرين أثناء عبور سيناء، يقصدونها للماء والظل.' } },
+        { x: 81, y: 54, t: { en: 'Stone-lined wells', ar: 'الآبار الحجرية' },
+          b: { en: 'Old stone walls frame the pools. The shade of the palms makes it a calm place to rest.', ar: 'جدران حجرية قديمة تحيط بالأحواض، وظل النخيل يجعل المكان هادئاً للراحة.' } }
+      ]
+    },
+    {
+      id: 'taba', img: 'posters/taba.jpg', fx: 'stars',
+      kicker: { en: 'Relax', ar: 'استرخِ' },
+      name: { en: 'Taba', ar: 'مدينة طابا' },
+      intro: {
+        en: 'A town at the head of the Gulf of Aqaba, on Egypt’s far northeastern edge. Just offshore lies Pharaoh’s Island with its medieval citadel.',
+        ar: 'مدينة على رأس خليج العقبة في أقصى شمال شرق مصر. وقبالة شاطئها جزيرة فرعون وقلعتها من العصور الوسطى.'
+      },
+      chips: { en: ['Gulf of Aqaba', '12th-century citadel', 'Boat and snorkel'], ar: ['خليج العقبة', 'قلعة من القرن 12', 'قارب وغطس'] },
+      routeLabel: { en: 'Boat to the island', ar: 'القارب إلى الجزيرة' },
+      route: [[8, 77], [30, 74], [41, 67], [51, 55]],
+      spots: [
+        { x: 51, y: 52, t: { en: 'Salah El-Din Citadel', ar: 'قلعة صلاح الدين' },
+          b: { en: 'A 12th-century fortress on Pharaoh’s Island, built in the Saladin era to guard the route and the gulf.', ar: 'قلعة من القرن الثاني عشر على جزيرة فرعون، بُنيت في عهد صلاح الدين لحراسة الطريق والخليج.' } },
+        { x: 30, y: 73, t: { en: 'The boat landing', ar: 'مرسى القوارب' },
+          b: { en: 'A short boat crossing joins the mainland to the island.', ar: 'رحلة قصيرة بالقارب تصل الشاطئ بالجزيرة.' } },
+        { x: 64, y: 84, t: { en: 'Gulf of Aqaba', ar: 'خليج العقبة' },
+          b: { en: 'Clear water and coral reefs. The island is a known stop for snorkelling and diving.', ar: 'مياه صافية وشعاب مرجانية، والجزيرة محطة معروفة للغطس والسنوركل.' } },
+        { x: 80, y: 60, t: { en: 'Sinai mountains', ar: 'جبال سيناء' },
+          b: { en: 'Rugged Sinai mountains rise behind the gulf.', ar: 'جبال سيناء الوعرة تقف خلف الخليج.' } }
+      ]
+    }
+  ];
+
+  var T = {
+    en: {
+      brand: 'Sinai <b>AR</b>', langBtn: 'العربية', tabScan: 'Scan', tabKit: 'QR print kit',
+      h1: 'Scan a poster. <em>Step inside.</em>',
+      lead: 'Point your phone at the QR code on any of the three posters. The poster comes alive with places to explore, facts and a route.',
+      btnCam: 'Scan with camera', btnPick: 'Choose a photo',
+      codeLbl: 'Or type a code, or paste a link', codePh: 'taba, katherine, ayun-musa', codeGo: 'Open',
+      privacy: 'Photos are read on your device and never uploaded. A live camera preview is not available inside this page, so the camera button opens your phone camera for one photo.',
+      demoH: 'Try it without a QR', demoSub: 'Tap a poster to simulate scanning its code.',
+      decoding: 'Reading the QR code…', noQR: 'No QR code found in that photo. Move closer, keep the code flat and well lit, then try again.',
+      unknown: 'That code does not belong to one of these posters.', noReader: 'The QR reader is not available here. Type the code instead.',
+      locking: 'Locking target…', locked: 'Poster recognised', back: 'Scan another',
+      route: 'Show route', routeOn: 'Hide route', hint: 'Tap a glowing point on the poster.',
+      of: 'of', prev: 'Previous', next: 'Next', overview: 'Overview', other: 'Other posters', point: 'Point',
+      kitH: 'QR codes for the three posters',
+      kitLead: 'Paste this page’s link so each code opens the experience straight from a phone’s own camera app. Without a link, a code holds a short ID that works with the scanner here.',
+      baseLbl: 'Page link', copy: 'Copy', copied: 'Copied', copyFail: 'Could not copy. Select the text and copy it by hand.',
+      save: 'Save PNG', saved: 'Saved', saveFail: 'Could not save the file.',
+      print: 'Print each code at least 3 cm wide on a light background, clear of the poster artwork.',
+      simulate: 'Simulate scan', qrMissing: 'The QR library did not load, so codes cannot be drawn.'
+    },
+    ar: {
+      brand: 'سيناء <b>AR</b>', langBtn: 'English', tabScan: 'مسح', tabKit: 'رموز QR للطباعة',
+      h1: 'اختر ملصقك. <em>وادخل التجربة.</em>',
+      lead: 'المس الملصق الذي أمامك، فيتحول إلى مشهد تفاعلي فيه أماكن للاستكشاف ومعلومات ومسار.',
+      btnCam: 'امسح بالكاميرا', btnPick: 'اختر صورة',
+      codeLbl: 'أو اكتب الرمز، أو ألصق الرابط', codePh: 'taba, katherine, ayun-musa', codeGo: 'فتح',
+      privacy: 'تُقرأ إطارات الكاميرا والصور على جهازك ولا تُرفع إلى أي خادم. إن لم تسمح بالكاميرا فاختر صورة للرمز بدلاً منها.',
+      liveH: 'وجّه الكاميرا نحو رمز QR على الملصق', cancel: 'إلغاء', camDenied: 'لم يُسمح بالكاميرا. يمكنك اختيار صورة للرمز بدلاً من ذلك.',
+      demoH: 'اختر الملصق الذي أمامك', demoSub: 'المس صورة الملصق لفتح التجربة.',
+      decoding: 'جارٍ قراءة رمز QR…', noQR: 'لم يُعثر على رمز QR في الصورة. اقترب أكثر، وأبقِ الرمز مسطحاً ومضاءً جيداً، ثم أعد المحاولة.',
+      unknown: 'هذا الرمز لا يخص أياً من هذه الملصقات.', noReader: 'قارئ QR غير متاح هنا. اكتب الرمز بدلاً من ذلك.',
+      locking: 'جارٍ تثبيت الهدف…', locked: 'تم التعرف على الملصق', back: 'امسح ملصقاً آخر',
+      route: 'إظهار المسار', routeOn: 'إخفاء المسار', hint: 'المس إحدى النقاط المضيئة على الملصق.',
+      of: 'من', prev: 'السابق', next: 'التالي', overview: 'نظرة عامة', other: 'ملصقات أخرى', point: 'نقطة',
+      kitH: 'رموز QR للملصقات الثلاثة',
+      kitLead: 'ألصق رابط هذه الصفحة ليفتح كل رمز التجربة مباشرة من كاميرا الهاتف نفسها. وبدون رابط يحمل الرمز معرّفاً قصيراً يعمل مع الماسح هنا.',
+      baseLbl: 'رابط الصفحة', copy: 'نسخ', copied: 'تم النسخ', copyFail: 'تعذّر النسخ. حدّد النص وانسخه يدوياً.',
+      save: 'حفظ PNG', saved: 'تم الحفظ', saveFail: 'تعذّر حفظ الملف.',
+      print: 'اطبع كل رمز بعرض 3 سم على الأقل على خلفية فاتحة، بعيداً عن رسوم الملصق.',
+      simulate: 'محاكاة المسح', qrMissing: 'تعذّر تحميل مكتبة QR، فلا يمكن رسم الرموز.'
+    }
+  };
+
+  var S = {
+    lang: 'ar',
+    view: 'home', tab: 'scan', pid: null, hot: -1, route: false,
+    base: '', msg: '', kind: '', lockedPid: null
+  };
+  try { S.base = localStorage.getItem('sinai-ar-base') || ''; } catch (e) {}
+
+  if (!S.base && /^https?:$/.test(location.protocol)) S.base = location.href.split('#')[0];
+  var downloads = true;
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  var app = document.getElementById('app');
+  function $(s, r) { return (r || document).querySelector(s); }
+  function t(k) { return T[S.lang][k]; }
+  function L(o) { return o[S.lang]; }
+  function cur() { for (var i = 0; i < POSTERS.length; i++) if (POSTERS[i].id === S.pid) return POSTERS[i]; return POSTERS[0]; }
+  function byId(id) { for (var i = 0; i < POSTERS.length; i++) if (POSTERS[i].id === id) return POSTERS[i]; return null; }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // film grain that matches the posters' print texture
+  (function () {
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>";
+    document.documentElement.style.setProperty('--grain', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+  })();
+
+  /* ---------- views ---------- */
+  function header() {
+    return '<div class="top"><div class="brand">' + t('brand') + '</div></div>';
+  }
+
+  function scanView() {
+    var tiles = POSTERS.map(function (p) {
+      return '<button class="tile" data-act="open" data-id="' + p.id + '" aria-label="' + L(p.name) + '">' +
+        '<img src="' + p.img + '" alt="" loading="lazy"><span class="cap"><b>' + L(p.kicker) + '</b><span>' + L(p.name) + '</span></span></button>';
+    }).join('');
+    return '<section class="hero"><div><h1>' + t('h1') + '</h1><p class="lead" style="margin-top:16px">' + t('lead') + '</p></div></section>' +
+      '<section class="sec"><h2>' + t('demoH') + '</h2><p class="sub">' + t('demoSub') + '</p><div class="tiles">' + tiles + '</div></section>';
+  }
+
+  function payloadFor(id) {
+    var b = (S.base || '').trim();
+    if (id === 'all') return (b || location.href).replace(/#.*$/, '');
+    if (b) return b.replace(/#.*$/, '') + '#' + id;
+    return 'ARTOUR:' + id;
+  }
+
+  function kitView() {
+    return '<section class="sec" style="margin-top:28px"><h2>رمز QR واحد للملصقات الثلاثة</h2>' +
+      '<p class="lead" style="margin-top:8px">يفتح الرمز صفحة الاختيار، ومنها يلمس الزائر الملصق الذي أمامه.</p>' +
+      '<div class="kit" style="grid-template-columns:minmax(0,320px)"><div class="qrc">' +
+      '<canvas id="qr-all" width="10" height="10" role="img" aria-label="QR"></canvas>' +
+      '<input class="field pay" id="pay-all" readonly dir="ltr" value="' + payloadFor('all').replace(/"/g, '&quot;') + '">' +
+      '<div class="acts"><button class="btn small" data-act="copy" data-id="all">' + t('copy') + '</button>' +
+      '<button class="btn small" data-act="save" data-id="all">' + t('save') + '</button>' +
+      '<button class="btn small ghost" data-act="back">' + t('back') + '</button></div></div></div>' +
+      '<p class="note">' + t('print') + '</p><div id="msg" role="status" aria-live="polite"></div></section>';
+  }
+
+  function arView() {
+    var p = cur();
+    var fx = '';
+    var n = p.fx === 'embers' ? 22 : 34;
+    for (var i = 0; i < n; i++) {
+      var size = (Math.random() * 2 + 1.2).toFixed(1);
+      var left = (Math.random() * 100).toFixed(1);
+      var top = p.fx === 'embers' ? (55 + Math.random() * 45).toFixed(1) : (Math.random() * 46).toFixed(1);
+      fx += '<i style="left:' + left + '%;top:' + top + '%;width:' + size + 'px;height:' + size + 'px;animation-delay:' + (Math.random() * 6).toFixed(1) + 's;animation-duration:' + (p.fx === 'embers' ? (5 + Math.random() * 4).toFixed(1) : (2 + Math.random() * 3).toFixed(1)) + 's"></i>';
+    }
+    var d = 'M' + p.route.map(function (pt) { return pt[0] + ' ' + pt[1]; }).join(' L');
+    var pins = p.spots.map(function (s, i) {
+      var cls = 'pin' + (s.x < 28 ? ' l' : (s.x > 72 ? ' r' : ''));
+      return '<button class="' + cls + '" data-act="hot" data-i="' + i + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="' + L(s.t) + '"><span class="tip">' + L(s.t) + '</span></button>';
+    }).join('');
+    var anim = (S.lockedPid === p.id || reduce) ? ' skip-anim' : '';
+    return '<div class="ar-top"><button class="btn ghost" data-act="back">' + (S.lang === 'ar' ? '→ ' : '← ') + t('back') + '</button><span id="chip" class="chip" data-state="ok"></span></div>' +
+      '<div class="ar-grid"><div class="stage' + anim + '" id="stage" dir="ltr">' +
+      '<div class="world"><img class="poster" src="' + p.img + '" alt="' + L(p.name) + '">' +
+      '<svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="rpath" d="' + d + '"/><circle r="1.5"><animateMotion dur="4.5s" repeatCount="indefinite" path="' + d + '"/></circle></svg>' +
+      pins + '</div><div class="fx ' + (p.fx === 'embers' ? 'embers' : '') + '">' + fx + '</div><div class="grain"></div>' +
+      '<i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br bt"></i><i class="scan"></i></div>' +
+      '<div class="card" id="card"></div></div>';
+  }
+
+  function paintCard() {
+    var p = cur(), h = S.hot, n = p.spots.length, el = $('#card');
+    if (!el) return;
+    var html = '<span class="tag">' + L(p.kicker) + ' · ' + L(p.name) + '</span>';
+    if (h < 0) {
+      html += '<h2>' + L(p.name) + '</h2>' +
+        '<p class="body">' + L(p.intro) + '</p>' +
+        '<div class="chips">' + L(p.chips).map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>' +
+        '<p class="hint">' + t('hint') + '</p>';
+    } else {
+      var s = p.spots[h];
+      html += '<div class="count">' + t('point') + ' ' + (h + 1) + ' ' + t('of') + ' ' + n + '</div>' +
+        '<h3 style="margin-top:6px">' + L(s.t) + '</h3><p class="body">' + L(s.b) + '</p>';
+    }
+    html += '<div class="row">';
+    if (h >= 0) html += '<button class="btn" data-act="prev">' + t('prev') + '</button><button class="btn" data-act="next">' + t('next') + '</button>';
+    html += '<button class="btn" data-act="route" aria-pressed="' + (S.route ? 'true' : 'false') + '">' + (S.route ? t('routeOn') : t('route')) + ': ' + L(p.routeLabel) + '</button>';
+    if (h >= 0) html += '<button class="btn ghost" data-act="overview">' + t('overview') + '</button>';
+    html += '</div><div class="others"><div class="l">' + t('other') + '</div><div class="thumbs">' +
+      POSTERS.filter(function (q) { return q.id !== p.id; }).map(function (q) {
+        return '<button class="thumb" data-act="open" data-id="' + q.id + '" aria-label="' + L(q.name) + '"><img src="' + q.img + '" alt=""></button>';
+      }).join('') + '</div></div>';
+    el.innerHTML = html;
+    var pins = app.querySelectorAll('.pin');
+    for (var i = 0; i < pins.length; i++) pins[i].classList.toggle('on', i === h);
+    var r = $('#route'); if (r) r.classList.toggle('show', S.route);
+  }
+
+  function paintChip(state) {
+    var c = $('#chip'); if (!c) return;
+    c.dataset.state = state;
+    c.textContent = state === 'lock' ? t('locking') : t('locked');
+  }
+
+  function render() {
+    stopLive();
+    app.dataset.lang = S.lang;
+    app.lang = S.lang;
+    app.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+    var body = S.view === 'ar' ? arView() : (S.tab === 'kit' ? kitView() : scanView());
+    app.innerHTML = header() + body;
+    if (S.view === 'ar') {
+      paintCard();
+      if (S.lockedPid !== S.pid && !reduce) {
+        paintChip('lock');
+        var pid = S.pid;
+        setTimeout(function () { if (S.pid === pid && S.view === 'ar') { S.lockedPid = pid; paintChip('ok'); } }, 1500);
+      } else { S.lockedPid = S.pid; paintChip('ok'); }
+      var st = $('#stage');
+      if (st && !reduce) {
+        st.addEventListener('pointermove', function (e) {
+          var r = st.getBoundingClientRect();
+          st.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(2));
+          st.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(2));
+        });
+        st.addEventListener('pointerleave', function () { st.style.setProperty('--px', 0); st.style.setProperty('--py', 0); });
+      }
+    } else if (S.tab === 'kit') {
+      drawAllQR();
+    }
+    setMsg(S.msg, S.kind);
+  }
+
+  /* ---------- QR drawing ---------- */
+  function drawQR(canvas, text, scale) {
+    var qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+    var n = qr.getModuleCount(), q = 4, s = scale || 8, size = (n + q * 2) * s;
+    canvas.width = size; canvas.height = size;
+    var cx = canvas.getContext('2d');
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, size, size);
+    cx.fillStyle = '#0a0d0c';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) cx.fillRect((c + q) * s, (r + q) * s, s, s);
+  }
+  function drawAllQR() {
+    if (typeof qrcode === 'undefined') { setMsg(t('qrMissing'), 'err'); return; }
+    var cv = $('#qr-all'); if (cv) { try { drawQR(cv, payloadFor('all'), 8); } catch (e) { setMsg(t('qrMissing'), 'err'); } }
+  }
+
+  /* ---------- scanning ---------- */
+  function setMsg(text, kind) {
+    S.msg = text || ''; S.kind = kind || '';
+    var m = $('#msg'); if (m) { m.textContent = S.msg; m.dataset.kind = S.kind; }
+  }
+
+  function parsePayload(text) {
+    var s = String(text || '').trim().toLowerCase();
+    if (!s) return null;
+    var m = s.match(/(?:#|artour:)\s*([a-z-]+)\s*$/);
+    if (m && byId(m[1])) return m[1];
+    if (byId(s)) return s;
+    for (var i = 0; i < POSTERS.length; i++) if (s.indexOf(POSTERS[i].id) !== -1) return POSTERS[i].id;
+    return null;
+  }
+
+  function loadImage(url) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { rej(new Error('img')); };
+      im.src = url;
+    });
+  }
+
+  function readerAvailable() { return typeof jsQR !== 'undefined' || ('BarcodeDetector' in window); }
+
+  async function decodeImage(im) {
+    var nw = im.naturalWidth, nh = im.naturalHeight;
+    if (typeof jsQR !== 'undefined') {
+      var cv = document.createElement('canvas');
+      var cx = cv.getContext('2d', { willReadFrequently: true });
+      var sizes = [1600, 1000, 640, 420];
+      for (var i = 0; i < sizes.length; i++) {
+        var sc = Math.min(1, sizes[i] / Math.max(nw, nh));
+        var w = Math.max(1, Math.round(nw * sc)), h = Math.max(1, Math.round(nh * sc));
+        cv.width = w; cv.height = h;
+        cx.drawImage(im, 0, 0, w, h);
+        var d = cx.getImageData(0, 0, w, h);
+        var r = jsQR(d.data, w, h, { inversionAttempts: 'attemptBoth' });
+        if (r && r.data) return r.data;
+        await new Promise(function (ok) { setTimeout(ok, 0); });
+      }
+    }
+    if ('BarcodeDetector' in window) {
+      try {
+        var bd = new BarcodeDetector({ formats: ['qr_code'] });
+        var found = await bd.detect(im);
+        if (found && found[0] && found[0].rawValue) return found[0].rawValue;
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    if (!readerAvailable()) { setMsg(t('noReader'), 'err'); return; }
+    setMsg(t('decoding'), '');
+    var url = URL.createObjectURL(file);
+    try {
+      var im = await loadImage(url);
+      var text = await decodeImage(im);
+      if (text == null) { setMsg(t('noQR'), 'err'); return; }
+      var id = parsePayload(text);
+      if (!id) { setMsg(t('unknown'), 'err'); return; }
+      openPoster(id);
+    } catch (e) {
+      setMsg(t('noQR'), 'err');
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  var liveStream = null, liveRaf = 0, liveCv = null;
+  function stopLive() {
+    cancelAnimationFrame(liveRaf);
+    if (liveStream) { liveStream.getTracks().forEach(function (tr) { tr.stop(); }); liveStream = null; }
+    var v = $('#vid'); if (v) v.srcObject = null;
+    var l = $('#live'); if (l) l.hidden = true;
+  }
+  async function startLive() {
+    var md = navigator.mediaDevices;
+    if (!(md && md.getUserMedia) || typeof jsQR === 'undefined') { var c = $('#cam'); if (c) c.click(); return; }
+    try {
+      liveStream = await md.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+    } catch (e) { liveStream = null; setMsg(t('camDenied'), 'err'); return; }
+    var l = $('#live'), v = $('#vid'), lm = $('#livemsg');
+    if (!l || !v) { stopLive(); return; }
+    l.hidden = false; lm.textContent = '';
+    v.srcObject = liveStream;
+    try { await v.play(); } catch (e) {}
+    liveCv = liveCv || document.createElement('canvas');
+    var cx = liveCv.getContext('2d', { willReadFrequently: true }), last = 0;
+    (function tick(ts) {
+      if (!liveStream) return;
+      liveRaf = requestAnimationFrame(tick);
+      if (ts - last < 120 || v.readyState < 2 || !v.videoWidth) return;
+      last = ts;
+      var sc = Math.min(1, 720 / v.videoWidth), w = Math.round(v.videoWidth * sc), hh = Math.round(v.videoHeight * sc);
+      liveCv.width = w; liveCv.height = hh; cx.drawImage(v, 0, 0, w, hh);
+      var r = jsQR(cx.getImageData(0, 0, w, hh).data, w, hh, { inversionAttempts: 'dontInvert' });
+      if (r && r.data) {
+        var id = parsePayload(r.data);
+        if (id) { stopLive(); openPoster(id); } else { lm.textContent = t('unknown'); }
+      }
+    })(0);
+  }
+
+  function openPoster(id) {
+    if (!byId(id)) return;
+    S.pid = id; S.view = 'ar'; S.hot = -1; S.route = false; S.msg = ''; S.kind = '';
+    if (location.hash !== '#' + id) { try { location.hash = id; } catch (e) {} }
+    render();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function goHome() {
+    S.view = 'home'; S.tab = 'scan'; S.pid = null; S.hot = -1; S.lockedPid = null;
+    if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
+    render();
+  }
+  function simulate(id) {
+    setMsg(t('decoding'), '');
+    setTimeout(function () { openPoster(id); }, 450);
+  }
+
+  /* ---------- events ---------- */
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act, p = cur();
+    switch (act) {
+      case 'lang':
+        S.lang = S.lang === 'ar' ? 'en' : 'ar';
+        try { localStorage.setItem('sinai-ar-lang', S.lang); } catch (x) {}
+        render(); break;
+      case 'tab': S.tab = b.dataset.tab; S.msg = ''; render(); break;
+      case 'cam': startLive(); break;
+      case 'stoplive': stopLive(); break;
+      case 'pick': $('#pick').click(); break;
+      case 'code': {
+        var v = ($('#code') || {}).value, id = parsePayload(v);
+        if (id) openPoster(id); else setMsg(t('unknown'), 'err');
+        break;
+      }
+      case 'demo': simulate(b.dataset.id); break;
+      case 'open': S.lockedPid = null; openPoster(b.dataset.id); break;
+      case 'back': goHome(); break;
+      case 'hot': S.hot = parseInt(b.dataset.i, 10); paintCard(); break;
+      case 'prev': S.hot = (S.hot + p.spots.length - 1) % p.spots.length; paintCard(); break;
+      case 'next': S.hot = (S.hot + 1) % p.spots.length; paintCard(); break;
+      case 'overview': S.hot = -1; paintCard(); break;
+      case 'route': S.route = !S.route; paintCard(); break;
+      case 'copy': {
+        var inp = $('#pay-' + b.dataset.id), val = inp.value;
+        var ok = function () { setMsg(t('copied'), 'ok'); };
+        var fail = function () { inp.focus(); inp.select(); setMsg(t('copyFail'), 'err'); };
+        try { navigator.clipboard.writeText(val).then(ok, fail); } catch (x) { fail(); }
+        break;
+      }
+      case 'save': {
+        var cv = document.createElement('canvas');
+        try { drawQR(cv, payloadFor(b.dataset.id), 12); } catch (x) { setMsg(t('saveFail'), 'err'); break; }
+        cv.toBlob(function (blob) {
+          if (!blob) { setMsg(t('saveFail'), 'err'); return; }
+          var u = URL.createObjectURL(blob), a = document.createElement('a');
+          a.href = u; a.download = 'qr-' + b.dataset.id + '.png';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+          setMsg(t('saved'), 'ok');
+        }, 'image/png');
+        break;
+      }
+    }
+  });
+  app.addEventListener('change', function (e) {
+    if (e.target.id === 'cam' || e.target.id === 'pick') {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      handleFile(f);
+    }
+  });
+  app.addEventListener('input', function (e) {
+    if (e.target.id === 'base') {
+      S.base = e.target.value;
+      try { localStorage.setItem('sinai-ar-base', S.base); } catch (x) {}
+      var pi = $('#pay-all'); if (pi) pi.value = payloadFor('all');
+      drawAllQR();
+    }
+  });
+  app.addEventListener('keydown', function (e) {
+    if (e.target.id === 'code' && e.key === 'Enter') { var id = parsePayload(e.target.value); if (id) openPoster(id); else setMsg(t('unknown'), 'err'); }
+  });
+  window.addEventListener('hashchange', function () {
+    var id = parsePayload(location.hash.replace('#', ''));
+    if (id && !(S.view === 'ar' && S.pid === id)) openPoster(id);
+    else if (!location.hash && S.view === 'ar') goHome();
+  });
+
+  /* ---------- boot ---------- */
+  var startId = location.hash ? parsePayload(location.hash.replace('#', '')) : null;
+  if (startId) { S.pid = startId; S.view = 'ar'; }
+  else if (location.hash === '#kit') S.tab = 'kit';
+  render();
+
+})();
+</script>
+</body></html>
